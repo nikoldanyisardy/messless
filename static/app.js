@@ -380,7 +380,8 @@ async function bootApp() {
       showApp(false);
     }
     // Start notification polling if permission already granted
-    if (Notification.permission === 'granted') {
+    // Guard: Notification API not available on iOS Safari
+    if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
       startNotificationPolling();
     }
   } catch(e) {

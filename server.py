@@ -990,6 +990,28 @@ class CitiesHandler(BaseHandler):
         self.json(SPANISH_CITIES)
 
 
+class ResetHandler(tornado.web.RequestHandler):
+    """Clears localStorage and redirects to home — useful for demos."""
+    def get(self):
+        self.set_header("Content-Type", "text/html")
+        self.write("""<!DOCTYPE html><html><head><title>Resetting…</title></head><body>
+<script>
+  localStorage.clear();
+  sessionStorage.clear();
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(regs => {
+      Promise.all(regs.map(r => r.unregister())).then(() => {
+        window.location.href = '/';
+      });
+    });
+  } else {
+    window.location.href = '/';
+  }
+</script>
+<p>Resetting app… if nothing happens <a href="/">click here</a>.</p>
+</body></html>""")
+
+
 class DashboardHandler(BaseHandler):
     def get(self, flat_id):
         user, member = self.require_flat_member(flat_id)
@@ -1102,6 +1124,7 @@ def make_app():
 
         # Utilities
         (r"/api/cities", CitiesHandler),
+        (r"/reset", ResetHandler),
 
         # SPA fallback — serve index.html for all non-API routes
         (r"/(.*)", IndexHandler),
@@ -1124,5 +1147,6 @@ if __name__ == "__main__":
     except Exception as e:
         print(f"⚠️  Auto-seed skipped: {e}")
     app = make_app()
-    app.listen(PORT)
+    app.listen(PORT, address="0.0.0.0")
+    print(f"✅ Server ready on port {PORT}")
     tornado.ioloop.IOLoop.current().start()

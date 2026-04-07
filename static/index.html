@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="MessLess" />
+  <meta name="theme-color" content="#16a34a" />
+  <link rel="manifest" href="/static/manifest.json" />
+  <title>MessLess</title>
+  <link rel="stylesheet" href="/static/styles.css?v=9" />
+</head>
+<body>
+
+<!-- ═══ SPLASH ═══ -->
+<div id="splash" class="splash">
+  <div class="splash-inner">
+    <div class="splash-logo"><img src="/static/logo.png" alt="MessLess" /></div>
+    <h1 class="splash-title">MessLess</h1>
+    <p class="splash-sub">Shared living, made simple</p>
+    <div class="spinner"></div>
+  </div>
+</div>
+
+<!-- ═══ ONBOARDING OVERLAY ═══ -->
+<div id="onboarding" class="onboarding-overlay hidden">
+  <div class="onboarding-sheet">
+    <div class="onboarding-progress" id="ob-progress">
+      <div class="ob-dot active"></div>
+      <div class="ob-dot"></div>
+      <div class="ob-dot"></div>
+      <div class="ob-dot"></div>
+      <div class="ob-dot"></div>
+    </div>
+
+    <!-- Slide 1 -->
+    <div class="onboarding-slide active" data-slide="0">
+      <div class="ob-emoji">🏠</div>
+      <div class="ob-title">Welcome to MessLess</div>
+      <div class="ob-desc">Your all-in-one app for student flat life in Spain. Less mess, less stress — for you and your roommates.</div>
+      <div class="ob-nav">
+        <button class="ob-skip" onclick="skipOnboarding()">Skip</button>
+        <button class="ob-next" onclick="nextSlide()">Next →</button>
+      </div>
+    </div>
+
+    <!-- Slide 2 -->
+    <div class="onboarding-slide" data-slide="1">
+      <div class="ob-emoji">✅</div>
+      <div class="ob-title">Chores, sorted</div>
+      <div class="ob-desc">Create chores, assign them to roommates, set due dates, and choose how often they repeat — daily, weekly, or monthly. No more excuses!</div>
+      <div class="ob-nav">
+        <button class="ob-skip" onclick="skipOnboarding()">Skip</button>
+        <button class="ob-next" onclick="nextSlide()">Next →</button>
+      </div>
+    </div>
+
+    <!-- Slide 3 -->
+    <div class="onboarding-slide" data-slide="2">
+      <div class="ob-emoji">💰</div>
+      <div class="ob-title">Split expenses fairly</div>
+      <div class="ob-desc">Log rent, groceries, utilities — anything. MessLess automatically splits the cost and shows you exactly who owes whom. Settle up with one tap.</div>
+      <div class="ob-nav">
+        <button class="ob-skip" onclick="skipOnboarding()">Skip</button>
+        <button class="ob-next" onclick="nextSlide()">Next →</button>
+      </div>
+    </div>
+
+    <!-- Slide 4 -->
+    <div class="onboarding-slide" data-slide="3">
+      <div class="ob-emoji">🧹</div>
+      <div class="ob-title">Book a pro cleaner</div>
+      <div class="ob-desc">Need a deep clean? Book a professional cleaner in your city. The cost is split equally between roommates — transparently, upfront, no surprises.</div>
+      <div class="ob-nav">
+        <button class="ob-skip" onclick="skipOnboarding()">Skip</button>
+        <button class="ob-next" onclick="nextSlide()">Next →</button>
+      </div>
+    </div>
+
+    <!-- Slide 5 -->
+    <div class="onboarding-slide" data-slide="4">
+      <div class="ob-emoji">🔔</div>
+      <div class="ob-title">Stay in the loop</div>
+      <div class="ob-desc">Enable notifications to get reminders for chores due soon, overdue tasks, and cleaning bookings. Tap the bell any time to see what needs attention.</div>
+      <div class="ob-nav">
+        <button class="ob-next btn-full" style="flex:1" onclick="finishOnboarding()">Let's go! 🎉</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ AUTH ═══ -->
+<div id="screen-auth" class="screen hidden">
+  <!-- Login -->
+  <div id="view-login" class="auth-view">
+    <div class="auth-header">
+      <div class="auth-logo"><img src="/static/logo.png" alt="MessLess" /></div>
+      <h1>MessLess</h1>
+      <p>Shared living, made simple</p>
+    </div>
+    <form id="form-login" class="auth-form">
+      <div class="field">
+        <label>Email</label>
+        <input type="email" name="email" placeholder="your@email.com" required />
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" name="password" placeholder="••••••••" required />
+      </div>
+      <div id="login-error" class="error-msg hidden"></div>
+      <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+    </form>
+    <p class="auth-switch">No account? <a href="#" id="goto-register">Create one</a></p>
+    <div class="demo-creds">
+      <p class="demo-title">Demo accounts (password: <code>password123</code>)</p>
+      <button class="demo-btn" onclick="fillDemo('ana@example.com')">Ana (roommate)</button>
+      <button class="demo-btn" onclick="fillDemo('carlos@example.com')">Carlos (roommate)</button>
+      <button class="demo-btn" onclick="fillDemo('maria@example.com')">María (cleaner)</button>
+    </div>
+  </div>
+
+  <!-- Register -->
+  <div id="view-register" class="auth-view hidden">
+    <div class="auth-header">
+      <button class="btn-back" onclick="showLogin()">← Back</button>
+      <h2>Create Account</h2>
+    </div>
+    <form id="form-register" class="auth-form">
+      <div class="field">
+        <label>Full Name</label>
+        <input type="text" name="name" placeholder="Ana García" required />
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" name="email" placeholder="your@email.com" required />
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" name="password" placeholder="min 6 characters" required minlength="6" />
+      </div>
+      <div class="field">
+        <label>I am a…</label>
+        <div class="role-selector">
+          <label class="role-option active" data-role="ROOMMATE">
+            <input type="radio" name="role" value="ROOMMATE" checked hidden />
+            <span class="role-icon">🏠</span>
+            <span>Student / Roommate</span>
+          </label>
+          <label class="role-option" data-role="CLEANER">
+            <input type="radio" name="role" value="CLEANER" hidden />
+            <span class="role-icon">🧹</span>
+            <span>Cleaner</span>
+          </label>
+        </div>
+      </div>
+      <div id="register-error" class="error-msg hidden"></div>
+      <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+    </form>
+  </div>
+</div>
+
+<!-- ═══ FLAT SETUP ═══ -->
+<div id="screen-flat-setup" class="screen hidden">
+  <div class="setup-container">
+    <div class="setup-header">
+      <div class="setup-logo"><img src="/static/logo.png" alt="MessLess" /></div>
+      <h2>Welcome to MessLess!</h2>
+      <p>Set up your shared flat or join an existing one</p>
+    </div>
+    <div class="setup-actions">
+      <button class="setup-btn" onclick="showCreateFlat()">
+        <span class="setup-btn-icon">✨</span>
+        <div><strong>Create a flat</strong><span>Start a new shared home</span></div>
+      </button>
+      <button class="setup-btn" onclick="showJoinFlat()">
+        <span class="setup-btn-icon">🔗</span>
+        <div><strong>Join with invite</strong><span>Enter your invite code</span></div>
+      </button>
+    </div>
+
+    <div id="create-flat-form" class="hidden">
+      <h3 style="margin-bottom:12px">Create Your Flat</h3>
+      <form id="form-create-flat" style="display:flex;flex-direction:column;gap:14px">
+        <div class="field"><label>Flat Name</label><input type="text" name="name" placeholder="e.g. Calle Mayor Flat" required /></div>
+        <div class="field"><label>City</label><select name="city" required><option value="">Select city…</option></select></div>
+        <div class="field"><label>Address (optional)</label><input type="text" name="address_text" placeholder="Calle Mayor 15, 2ºA" /></div>
+        <div class="field-row">
+          <div class="field"><label>Rooms</label><input type="number" name="rooms_count" value="2" min="1" max="10" required /></div>
+          <div class="field"><label>Bathrooms</label><input type="number" name="bathrooms_count" value="1" min="1" max="5" required /></div>
+        </div>
+        <div id="create-flat-error" class="error-msg hidden"></div>
+        <button type="submit" class="btn btn-primary btn-full">Create Flat</button>
+      </form>
+    </div>
+
+    <div id="join-flat-form" class="hidden">
+      <h3 style="margin-bottom:12px">Join a Flat</h3>
+      <form id="form-join-flat" style="display:flex;flex-direction:column;gap:14px">
+        <div class="field"><label>Invite Code or Link</label><input type="text" name="token" placeholder="Paste invite code here" required /></div>
+        <div id="join-flat-error" class="error-msg hidden"></div>
+        <button type="submit" class="btn btn-primary btn-full">Join Flat</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CLEANER SETUP ═══ -->
+<div id="screen-cleaner-setup" class="screen hidden">
+  <div class="setup-container">
+    <div class="setup-header">
+      <div class="setup-logo"><img src="/static/logo.png" alt="MessLess" /></div>
+      <h2>Set Up Your Cleaner Profile</h2>
+      <p>Fill in your details to start receiving job requests</p>
+    </div>
+    <form id="form-cleaner-profile" style="display:flex;flex-direction:column;gap:14px">
+      <div class="field"><label>Your City</label><select name="base_city" required><option value="">Select your city…</option></select></div>
+      <div class="field"><label>Short Bio</label><textarea name="bio" rows="3" placeholder="Tell flatmates about your experience…"></textarea></div>
+      <div class="field"><label>Years of Experience</label><input type="number" name="years_experience" value="1" min="0" max="30" /></div>
+      <div class="field"><label>Languages</label><input type="text" name="languages" value="Spanish" placeholder="Spanish, English…" /></div>
+      <div id="cleaner-setup-error" class="error-msg hidden"></div>
+      <button type="submit" class="btn btn-primary btn-full">Save Profile</button>
+    </form>
+  </div>
+</div>
+
+<!-- ═══ MAIN APP ═══ -->
+<div id="screen-app" class="screen hidden">
+
+  <!-- Notification Panel Overlay -->
+  <div id="notif-overlay" class="notif-panel-overlay" onclick="closeNotifPanel()"></div>
+
+  <!-- Notification Slide-in Panel -->
+  <div id="notif-panel" class="notif-panel">
+    <div class="notif-panel-header">
+      <h3>🔔 Notifications</h3>
+      <button class="notif-close" onclick="closeNotifPanel()">✕</button>
+    </div>
+    <button id="notif-enable-btn" class="notif-enable-btn hidden" onclick="requestPushPermission()">
+      🔔 Enable push notifications
+    </button>
+    <div id="notif-list" class="notif-list">
+      <div class="notif-empty">All clear! Nothing needs attention right now.</div>
+    </div>
+  </div>
+
+  <!-- Top Bar -->
+  <div id="top-bar" class="top-bar">
+    <div class="top-bar-left">
+      <img src="/static/logo.png" class="top-bar-logo" alt="MessLess" />
+      <span class="app-name">MessLess</span>
+      <span id="flat-name-badge" class="flat-badge"></span>
+    </div>
+    <button id="btn-notifications" class="icon-btn" title="Notifications" onclick="openNotifPanel()">
+      🔔<span id="notif-badge" class="badge hidden">0</span>
+    </button>
+  </div>
+
+  <!-- Page Content -->
+  <div id="page-content" class="page-content">
+
+    <!-- HOME -->
+    <div id="page-home" class="page active">
+      <div class="page-inner">
+        <div id="home-greeting" class="home-greeting"></div>
+        <div id="home-overdue-banner" class="alert-banner hidden"><span id="home-overdue-text"></span></div>
+        <div class="quick-actions">
+          <button class="quick-btn" onclick="navTo('expenses'); openAddExpense()"><span>💰</span><span>Add Expense</span></button>
+          <button class="quick-btn" onclick="navTo('chores'); openAddChore()"><span>✅</span><span>Add Chore</span></button>
+          <button class="quick-btn" onclick="navTo('cleaning'); openBookCleaning()"><span>🧹</span><span>Book Cleaning</span></button>
+        </div>
+        <div id="home-cards" class="home-cards">
+          <div id="home-chore-card" class="dash-card hidden">
+            <div class="dash-card-title">📋 Your Next Chore</div>
+            <div id="home-chore-content"></div>
+          </div>
+          <div id="home-balance-card" class="dash-card">
+            <div class="dash-card-title">💰 Your Balance</div>
+            <div id="home-balance-content"></div>
+          </div>
+          <div id="home-booking-card" class="dash-card hidden">
+            <div class="dash-card-title">🧹 Upcoming Cleaning</div>
+            <div id="home-booking-content"></div>
+          </div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-card-title">👥 Invite Roommates</div>
+          <p class="card-sub">Share a link so your roommates can join this flat</p>
+          <button class="btn btn-secondary btn-full" onclick="generateInvite()">Generate Invite Link</button>
+          <div id="invite-result" class="invite-result hidden"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHORES -->
+    <div id="page-chores" class="page">
+      <div class="page-inner">
+        <div class="page-header">
+          <h2>Chores</h2>
+          <button class="btn btn-primary btn-sm" onclick="openAddChore()">+ Add</button>
+        </div>
+        <div class="tabs">
+          <button class="tab active" data-tab="today"    onclick="switchChoreTab('today')">Today</button>
+          <button class="tab"        data-tab="upcoming" onclick="switchChoreTab('upcoming')">Upcoming</button>
+          <button class="tab"        data-tab="overdue"  onclick="switchChoreTab('overdue')">Overdue</button>
+          <button class="tab"        data-tab="done"     onclick="switchChoreTab('done')">Done</button>
+        </div>
+        <div id="chores-list" class="list-container"><div class="loading-state">Loading chores…</div></div>
+      </div>
+    </div>
+
+    <!-- EXPENSES -->
+    <div id="page-expenses" class="page">
+      <div class="page-inner">
+        <div class="page-header">
+          <h2>Expenses</h2>
+          <button class="btn btn-primary btn-sm" onclick="openAddExpense()">+ Add</button>
+        </div>
+        <div class="tabs">
+          <button class="tab active" data-tab="list"     onclick="switchExpenseTab('list')">Expenses</button>
+          <button class="tab"        data-tab="balances" onclick="switchExpenseTab('balances')">Balances</button>
+        </div>
+        <div id="expenses-list-tab">
+          <div id="expenses-list" class="list-container"><div class="loading-state">Loading expenses…</div></div>
+        </div>
+        <div id="expenses-balances-tab" class="hidden">
+          <div id="balances-content" class="list-container"><div class="loading-state">Loading balances…</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLEANING -->
+    <div id="page-cleaning" class="page">
+      <div class="page-inner">
+        <div class="page-header">
+          <h2>Cleaning</h2>
+          <button class="btn btn-primary btn-sm" onclick="openBookCleaning()">Book</button>
+        </div>
+        <div id="cleaning-list" class="list-container"><div class="loading-state">Loading bookings…</div></div>
+      </div>
+    </div>
+
+    <!-- CLEANER PORTAL -->
+    <div id="page-cleaner" class="page">
+      <div class="page-inner">
+        <div class="page-header"><h2>Cleaner Portal</h2></div>
+        <div class="tabs">
+          <button class="tab active" data-tab="available" onclick="switchCleanerTab('available')">Available</button>
+          <button class="tab"        data-tab="my-jobs"   onclick="switchCleanerTab('my-jobs')">My Jobs</button>
+          <button class="tab"        data-tab="earnings"  onclick="switchCleanerTab('earnings')">Earnings</button>
+          <button class="tab"        data-tab="profile"   onclick="switchCleanerTab('profile')">Profile</button>
+        </div>
+        <div id="cleaner-available" class="list-container"><div class="loading-state">Finding jobs…</div></div>
+        <div id="cleaner-my-jobs"   class="list-container hidden"></div>
+        <div id="cleaner-earnings"  class="hidden"></div>
+        <div id="cleaner-profile-tab" class="hidden"></div>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div id="page-profile" class="page">
+      <div class="page-inner">
+        <h2>Profile</h2>
+        <div id="profile-content"></div>
+      </div>
+    </div>
+
+  </div><!-- /page-content -->
+
+  <!-- Bottom Nav -->
+  <nav id="bottom-nav" class="bottom-nav">
+    <button class="nav-item active" data-page="home"     onclick="navTo('home')">
+      <span class="nav-icon">🏠</span><span class="nav-label">Home</span>
+    </button>
+    <button class="nav-item" data-page="chores"   onclick="navTo('chores')">
+      <span class="nav-icon">✅</span><span class="nav-label">Chores</span>
+      <span id="chores-badge" class="nav-badge hidden"></span>
+    </button>
+    <button class="nav-item" data-page="expenses" onclick="navTo('expenses')">
+      <span class="nav-icon">💰</span><span class="nav-label">Expenses</span>
+    </button>
+    <button class="nav-item" data-page="cleaning" onclick="navTo('cleaning')">
+      <span class="nav-icon">🧹</span><span class="nav-label">Cleaning</span>
+    </button>
+    <button class="nav-item" data-page="profile"  onclick="navTo('profile')">
+      <span class="nav-icon">👤</span><span class="nav-label">Profile</span>
+    </button>
+  </nav>
+</div><!-- /screen-app -->
+
+<!-- ═══ MODALS ═══ -->
+
+<!-- Add Chore -->
+<div id="modal-add-chore" class="modal hidden">
+  <div class="modal-backdrop" onclick="closeModal('modal-add-chore')"></div>
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3>Add Chore</h3>
+      <button class="modal-close" onclick="closeModal('modal-add-chore')">✕</button>
+    </div>
+    <form id="form-add-chore" class="modal-body">
+      <div class="field"><label>Title *</label><input type="text" name="title" placeholder="Clean the bathroom" required /></div>
+      <div class="field"><label>Notes</label><textarea name="description" rows="2" placeholder="Optional details…"></textarea></div>
+      <div class="field"><label>Assign to</label><select name="assigned_to_user_id"><option value="">Unassigned</option></select></div>
+      <div class="field"><label>Due Date</label><input type="date" name="due_date" /></div>
+      <div class="field"><label>Repeats</label>
+        <select name="recurrence">
+          <option value="NONE">Once</option>
+          <option value="DAILY">Daily</option>
+          <option value="WEEKLY">Weekly</option>
+          <option value="MONTHLY">Monthly</option>
+        </select>
+      </div>
+      <div id="add-chore-error" class="error-msg hidden"></div>
+      <button type="submit" class="btn btn-primary btn-full">Save Chore</button>
+    </form>
+  </div>
+</div>
+
+<!-- Add Expense -->
+<div id="modal-add-expense" class="modal hidden">
+  <div class="modal-backdrop" onclick="closeModal('modal-add-expense')"></div>
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3>Add Expense</h3>
+      <button class="modal-close" onclick="closeModal('modal-add-expense')">✕</button>
+    </div>
+    <form id="form-add-expense" class="modal-body">
+      <div class="field"><label>Description *</label><input type="text" id="exp-title" placeholder="e.g. Groceries" /></div>
+      <div class="field-row">
+        <div class="field"><label>Amount (€) *</label><input type="number" id="exp-amount" placeholder="0.00" step="0.01" min="0.01" /></div>
+        <div class="field"><label>Date</label><input type="date" id="exp-date" /></div>
+      </div>
+      <div class="field"><label>Category</label>
+        <select id="exp-category">
+          <option value="GROCERIES">🛒 Groceries</option>
+          <option value="UTILITIES">⚡ Utilities</option>
+          <option value="RENT">🏠 Rent</option>
+          <option value="HOUSEHOLD">🧴 Household</option>
+          <option value="OTHER">📦 Other</option>
+        </select>
+      </div>
+      <div class="field"><label>Paid by</label><select id="expense-paid-by"></select></div>
+      <div class="field">
+        <label>Split between</label>
+        <div id="expense-participants" class="checkbox-group"></div>
+      </div>
+      <div id="add-expense-error" class="error-msg hidden"></div>
+      <button type="submit" class="btn btn-primary btn-full">Add Expense</button>
+    </form>
+  </div>
+</div>
+
+<!-- Book Cleaning -->
+<div id="modal-book-cleaning" class="modal hidden">
+  <div class="modal-backdrop" onclick="closeModal('modal-book-cleaning')"></div>
+  <div class="modal-sheet modal-sheet-tall">
+    <div class="modal-header">
+      <h3>Book a Cleaner</h3>
+      <button class="modal-close" onclick="closeModal('modal-book-cleaning')">✕</button>
+    </div>
+    <form id="form-book-cleaning" class="modal-body">
+      <div class="field">
+        <label>Service Type</label>
+        <div class="service-selector">
+          <button type="button" class="service-btn active" data-service="STANDARD" onclick="selectService('STANDARD')"><span>🧹</span><strong>Standard</strong><span>€30 base</span></button>
+          <button type="button" class="service-btn" data-service="DEEP"      onclick="selectService('DEEP')"><span>✨</span><strong>Deep Clean</strong><span>€50 base</span></button>
+          <button type="button" class="service-btn" data-service="KITCHEN"   onclick="selectService('KITCHEN')"><span>🍳</span><strong>Kitchen</strong><span>€25 base</span></button>
+          <button type="button" class="service-btn" data-service="BATHROOM"  onclick="selectService('BATHROOM')"><span>🚿</span><strong>Bathroom</strong><span>€25 base</span></button>
+        </div>
+        <input type="hidden" name="service_type" id="selected-service" value="STANDARD" />
+      </div>
+      <div class="field"><label>Date &amp; Time</label><input type="datetime-local" name="datetime_start" required /></div>
+      <div class="field-row">
+        <div class="field"><label>Rooms</label><input type="number" name="flat_rooms" id="booking-rooms" value="1" min="1" max="10" oninput="updatePrice()" /></div>
+        <div class="field"><label>Bathrooms</label><input type="number" name="flat_bathrooms" id="booking-bathrooms" value="1" min="1" max="5" oninput="updatePrice()" /></div>
+      </div>
+
+      <!-- Proper toggle for emergency -->
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label">Same-day emergency clean</div>
+          <div class="toggle-sub">Adds +€15 surcharge</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="emergency-check" onchange="updatePrice()" />
+          <span class="toggle-track"></span>
+        </label>
+      </div>
+
+      <div id="price-breakdown" class="price-breakdown">
+        <div class="price-breakdown-title">Price Breakdown</div>
+        <div id="price-lines"></div>
+        <div class="price-total"><strong>Total</strong><strong id="price-total-amount">€30.00</strong></div>
+        <div id="price-per-person" class="price-per-person"></div>
+      </div>
+
+      <div id="book-cleaning-error" class="error-msg hidden"></div>
+      <button type="submit" class="btn btn-primary btn-full">Confirm Booking</button>
+    </form>
+  </div>
+</div>
+
+<!-- Review Modal -->
+<div id="modal-review" class="modal hidden">
+  <div class="modal-backdrop" onclick="closeModal('modal-review')"></div>
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3>Rate the Cleaner</h3>
+      <button class="modal-close" onclick="closeModal('modal-review')">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="form-review">
+        <input type="hidden" name="booking_id" /><input type="hidden" name="flat_id" />
+        <div class="field">
+          <label>Stars</label>
+          <div class="star-picker">
+            <button type="button" class="star-btn" data-star="1" onclick="setStar(1)">★</button>
+            <button type="button" class="star-btn" data-star="2" onclick="setStar(2)">★</button>
+            <button type="button" class="star-btn" data-star="3" onclick="setStar(3)">★</button>
+            <button type="button" class="star-btn" data-star="4" onclick="setStar(4)">★</button>
+            <button type="button" class="star-btn" data-star="5" onclick="setStar(5)">★</button>
+          </div>
+          <input type="hidden" name="stars" id="review-stars" value="5" />
+        </div>
+        <div class="field"><label>Comment (optional)</label><textarea name="comment" rows="3" placeholder="How was the job?"></textarea></div>
+        <div id="review-error" class="error-msg hidden"></div>
+        <button type="submit" class="btn btn-primary btn-full">Submit Review</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="/static/app.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/static/sw.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
